@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -48,9 +49,17 @@ export function ChapterPracticeMenu({
   const isWriting = chapter === -1;
   const isChapterZero = chapter === 0;
   const isSpecial = isWriting || isChapterZero;
-  const kanjiDisabled = book === 1 && !isSpecial && (chapter === 1 || chapter === 2);
 
-  const leftTitle = isWriting ? "Hiragana" : isChapterZero ? "Phrases" : "Vocab";
+  const kanjiDisabled =
+    book === 1 &&
+    !isSpecial &&
+    (chapter === 1 || chapter === 2);
+
+  const leftTitle = isWriting
+    ? "Hiragana"
+    : isChapterZero
+      ? "Phrases"
+      : "Vocab";
 
   const rightTitle = isWriting
     ? "Katakana"
@@ -58,24 +67,22 @@ export function ChapterPracticeMenu({
       ? "Numbers"
       : "Kanji";
 
-  
-const unitName =
-  book === 3 || book === 4 ? "lesson" : "chapter";
+  const unitName =
+    book === 3 || book === 4 ? "lesson" : "chapter";
 
-const leftDescription = isWriting
-  ? "Practice hiragana writing."
-  : isChapterZero
-    ? "Practice useful phrases."
-    : `Study vocabulary from this ${unitName}.`;
+  const leftDescription = isWriting
+    ? "Practice hiragana writing."
+    : isChapterZero
+      ? "Practice useful phrases."
+      : `Study vocabulary from this ${unitName}.`;
 
-const rightDescription = isWriting
-  ? "Practice katakana writing."
-  : isChapterZero
-    ? "Practice numbers."
-    : kanjiDisabled
-      ? `No kanji for this ${unitName}.`
-      : `Study kanji from this ${unitName}.`;
-
+  const rightDescription = isWriting
+    ? "Practice katakana writing."
+    : isChapterZero
+      ? "Practice numbers."
+      : kanjiDisabled
+        ? `No kanji for this ${unitName}.`
+        : `Study kanji from this ${unitName}.`;
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -86,6 +93,8 @@ const rightDescription = isWriting
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadLists() {
       if (isSpecial) {
         setStudyLists([]);
@@ -94,19 +103,35 @@ const rightDescription = isWriting
 
       try {
         const lists = await fetchStudyLists(book, chapter);
-        setStudyLists(lists);
+
+        if (!cancelled) {
+          setStudyLists(lists);
+        }
       } catch {
-        setStudyLists([]);
+        if (!cancelled) {
+          setStudyLists([]);
+        }
       }
     }
 
-    loadLists();
+    void loadLists();
+
+    return () => {
+      cancelled = true;
+    };
   }, [book, chapter, isSpecial]);
 
   function openMobileModal(mode: Exclude<ModalMode, null>) {
-    if (isSpecial || kanjiDisabled) return;
+    if (
+      isSpecial ||
+      (mode === "kanji" && kanjiDisabled)
+    ) {
+      return;
+    }
 
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const isMobile = window
+      .matchMedia("(max-width: 767px)")
+      .matches;
 
     if (isMobile) {
       setModalMode(mode);
@@ -130,8 +155,13 @@ const rightDescription = isWriting
   }
 
   function renderRightIcon(disabled = false) {
-    const iconColor = disabled ? "text-white/80" : "text-white";
-    const borderColor = disabled ? "border-white/70" : "border-white";
+    const iconColor = disabled
+      ? "text-white/80"
+      : "text-white";
+
+    const borderColor = disabled
+      ? "border-white/70"
+      : "border-white";
 
     if (isWriting) {
       return (
@@ -178,7 +208,9 @@ const rightDescription = isWriting
         >
           {isSpecial ? (
             <Link
-              href={`${base}/vocab?title=${encodeURIComponent(leftTitle)}`}
+              href={`${base}/vocab?title=${encodeURIComponent(
+                leftTitle
+              )}`}
               className="flex h-[220px] w-full flex-col items-center justify-center rounded-xl bg-gradient-to-br from-[#9bcc99] to-[#78b978] px-4 text-center text-white shadow-xl shadow-green-300/50 transition hover:-translate-y-1 hover:brightness-105 sm:h-[250px] lg:h-[285px]"
             >
               {renderLeftIcon()}
@@ -301,7 +333,10 @@ const rightDescription = isWriting
       ) : null}
 
       {modalMode === "kanji" ? (
-        <MobileKanjiModal base={base} onClose={() => setModalMode(null)} />
+        <MobileKanjiModal
+          base={base}
+          onClose={() => setModalMode(null)}
+        />
       ) : null}
     </>
   );
@@ -335,7 +370,9 @@ function DesktopVocabMenu({
           <SideLink
             href={`${base}/vocab?list=${
               studyLists[0].id
-            }&title=${encodeURIComponent(studyLists[0].name)}`}
+            }&title=${encodeURIComponent(
+              studyLists[0].name
+            )}`}
             color="blue"
             delay="110ms"
             parent="vocab"
@@ -359,9 +396,15 @@ function DesktopVocabMenu({
                     key={list.id}
                     href={`${base}/vocab?list=${
                       list.id
-                    }&title=${encodeURIComponent(list.name)}`}
+                    }&title=${encodeURIComponent(
+                      list.name
+                    )}`}
                     className="flex min-h-12 translate-x-6 scale-90 items-center justify-center rounded-xl bg-gradient-to-br from-[#92b2e8] to-[#6d94d2] px-3 text-center text-sm font-black text-white opacity-0 shadow-xl shadow-blue-300/50 transition duration-200 ease-out hover:-translate-y-0.5 hover:brightness-105 group-hover/extra:translate-x-0 group-hover/extra:scale-100 group-hover/extra:opacity-100"
-                    style={{ transitionDelay: `${index * 55 + 40}ms` }}
+                    style={{
+                      transitionDelay: `${
+                        index * 55 + 40
+                      }ms`,
+                    }}
                   >
                     {list.name}
                   </Link>
@@ -372,15 +415,13 @@ function DesktopVocabMenu({
         ) : null}
 
         <SideLink
-          href={`${base}/vocab?scope=all&title=${encodeURIComponent(
-            "All Vocab"
-          )}`}
+          href={`${base}/quiz?type=vocab`}
           color="purple"
           delay="180ms"
           parent="vocab"
           direction="left"
         >
-          All
+          Quiz
         </SideLink>
       </div>
     </div>
@@ -412,13 +453,13 @@ function DesktopKanjiMenu({ base }: { base: string }) {
         </SideLink>
 
         <SideLink
-          href={`${base}/kanji`}
+          href={`${base}/quiz?type=kanji`}
           color="purple"
           delay="180ms"
           parent="kanji"
           direction="right"
         >
-          All
+          Quiz
         </SideLink>
       </div>
     </div>
@@ -441,13 +482,18 @@ function SideLink({
   direction: "left" | "right";
 }) {
   const colors = {
-    green: "from-[#9bcc99] to-[#78b978] shadow-green-300/50",
-    blue: "from-[#92b2e8] to-[#6d94d2] shadow-blue-300/50",
-    purple: "from-[#c7a4ff] to-[#8b7cf6] shadow-violet-300/50",
+    green:
+      "from-[#9bcc99] to-[#78b978] shadow-green-300/50",
+    blue:
+      "from-[#92b2e8] to-[#6d94d2] shadow-blue-300/50",
+    purple:
+      "from-[#c7a4ff] to-[#8b7cf6] shadow-violet-300/50",
   };
 
   const startPosition =
-    direction === "left" ? "translate-x-6" : "-translate-x-6";
+    direction === "left"
+      ? "translate-x-6"
+      : "-translate-x-6";
 
   const groupClass =
     parent === "vocab"
@@ -481,7 +527,11 @@ function MobileVocabModal({
   onClose: () => void;
 }) {
   return (
-    <MobileModalShell title="Vocab" subtitle="Choose mode" onClose={onClose}>
+    <MobileModalShell
+      title="Vocab"
+      subtitle="Choose mode"
+      onClose={onClose}
+    >
       <Link
         href={`${base}/vocab`}
         className="mobile-modal-option rounded-xl bg-gradient-to-br from-[#9bcc99] to-[#78b978] px-4 py-4 text-lg font-black text-white shadow-lg shadow-green-300/50"
@@ -494,7 +544,9 @@ function MobileVocabModal({
         <Link
           href={`${base}/vocab?list=${
             studyLists[0].id
-          }&title=${encodeURIComponent(studyLists[0].name)}`}
+          }&title=${encodeURIComponent(
+            studyLists[0].name
+          )}`}
           className="mobile-modal-option rounded-xl bg-gradient-to-br from-[#92b2e8] to-[#6d94d2] px-4 py-4 text-lg font-black text-white shadow-lg shadow-blue-300/50"
           style={{ animationDelay: "120ms" }}
         >
@@ -514,13 +566,11 @@ function MobileVocabModal({
       ) : null}
 
       <Link
-        href={`${base}/vocab?scope=all&title=${encodeURIComponent(
-          "All Vocab"
-        )}`}
+        href={`${base}/quiz?type=vocab`}
         className="mobile-modal-option rounded-xl bg-gradient-to-br from-[#c7a4ff] to-[#8b7cf6] px-4 py-4 text-lg font-black text-white shadow-lg shadow-violet-300/50"
         style={{ animationDelay: "200ms" }}
       >
-        All
+        Quiz
       </Link>
     </MobileModalShell>
   );
@@ -538,15 +588,25 @@ function MobileExtraModal({
   onClose: () => void;
 }) {
   return (
-    <MobileModalShell title="Extra" subtitle="Choose list" onClose={onClose}>
+    <MobileModalShell
+      title="Extra"
+      subtitle="Choose list"
+      onClose={onClose}
+    >
       {studyLists.map((list, index) => (
         <Link
           key={list.id}
-          href={`${base}/vocab?list=${list.id}&title=${encodeURIComponent(
+          href={`${base}/vocab?list=${
+            list.id
+          }&title=${encodeURIComponent(
             list.name
           )}`}
           className="mobile-modal-option rounded-xl bg-gradient-to-br from-[#92b2e8] to-[#6d94d2] px-4 py-4 text-lg font-black text-white shadow-lg shadow-blue-300/50"
-          style={{ animationDelay: `${index * 80 + 40}ms` }}
+          style={{
+            animationDelay: `${
+              index * 80 + 40
+            }ms`,
+          }}
         >
           {list.name}
         </Link>
@@ -571,7 +631,11 @@ function MobileKanjiModal({
   onClose: () => void;
 }) {
   return (
-    <MobileModalShell title="Kanji" subtitle="Choose mode" onClose={onClose}>
+    <MobileModalShell
+      title="Kanji"
+      subtitle="Choose mode"
+      onClose={onClose}
+    >
       <Link
         href={`${base}/kanji?mode=vocab`}
         className="mobile-modal-option rounded-xl bg-gradient-to-br from-[#9bcc99] to-[#78b978] px-4 py-4 text-lg font-black text-white shadow-lg shadow-green-300/50"
@@ -589,11 +653,11 @@ function MobileKanjiModal({
       </Link>
 
       <Link
-        href={`${base}/kanji`}
+        href={`${base}/quiz?type=kanji`}
         className="mobile-modal-option rounded-xl bg-gradient-to-br from-[#c7a4ff] to-[#8b7cf6] px-4 py-4 text-lg font-black text-white shadow-lg shadow-violet-300/50"
         style={{ animationDelay: "200ms" }}
       >
-        All
+        Quiz
       </Link>
     </MobileModalShell>
   );
@@ -613,13 +677,17 @@ function MobileModalShell({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#173763]/35 px-4 backdrop-blur-sm md:hidden">
       <div className="soft-pop w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-2xl">
-        <h2 className="text-3xl font-black text-[#173763]">{title}</h2>
+        <h2 className="text-3xl font-black text-[#173763]">
+          {title}
+        </h2>
 
         <p className="mt-1 text-sm font-semibold text-slate-500">
           {subtitle}
         </p>
 
-        <div className="mt-5 grid gap-3">{children}</div>
+        <div className="mt-5 grid gap-3">
+          {children}
+        </div>
 
         <button
           type="button"
