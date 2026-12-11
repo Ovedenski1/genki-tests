@@ -56,6 +56,9 @@ const grammarOptions: { value: GrammarType; label: string }[] = [
   { value: "na_adj", label: "な-adj" },
 ];
 
+
+
+
 function chapterOptionsForBook(bookNumber: number): ChapterOption[] {
   if (bookNumber === 2) {
     return Array.from({ length: 11 }, (_, index) => {
@@ -63,20 +66,43 @@ function chapterOptionsForBook(bookNumber: number): ChapterOption[] {
 
       return {
         value: databaseChapter,
-        label: `Chapter ${databaseChapter + 12}`,
+        label: `Lesson ${databaseChapter + 12}`,
+      };
+    });
+  }
+
+  if (bookNumber === 3 || bookNumber === 4) {
+    return Array.from({ length: 12 }, (_, index) => {
+      const lessonIndex = Math.floor(index / 2) + 1;
+      const part = (index % 2) + 1;
+
+      const displayLesson =
+        lessonIndex + (bookNumber === 4 ? 6 : 0);
+
+      const storedChapter =
+        lessonIndex + (part === 2 ? 6 : 0);
+
+      return {
+        value: storedChapter,
+        label: `Lesson ${displayLesson}.${part}`,
       };
     });
   }
 
   return [
     { value: -1, label: "Writing" },
-    { value: 0, label: "Chapter 0" },
+    { value: 0, label: "Lesson 0" },
     ...Array.from({ length: 12 }, (_, index) => ({
       value: index + 1,
-      label: `Chapter ${index + 1}`,
+      label: `Lesson ${index + 1}`,
     })),
   ];
 }
+
+
+
+
+
 
 function safeChapterForBook(
   bookNumber: number,
@@ -88,10 +114,18 @@ function safeChapterForBook(
       : 1;
   }
 
+  if (bookNumber === 3 || bookNumber === 4) {
+    return chapterNumber >= 1 && chapterNumber <= 12
+      ? chapterNumber
+      : 1;
+  }
+
   return chapterNumber >= -1 && chapterNumber <= 12
     ? chapterNumber
     : 1;
 }
+
+
 
 function splitStoredAnswers(value: string | null | undefined) {
   if (!value) return [""];
@@ -508,8 +542,12 @@ export function AdminWordForm({
               changeBook(Number(event.target.value))
             }
           >
-            <option value={1}>Genki 1</option>
-            <option value={2}>Genki 2</option>
+            
+<option value={1}>Genki 1</option>
+<option value={2}>Genki 2</option>
+<option value={3}>Quartet 1</option>
+<option value={4}>Quartet 2</option>
+
           </Select>
 
           <Select

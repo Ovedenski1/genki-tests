@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { ChapterPracticeMenu } from "@/components/ChapterPracticeMenu";
 import { PageShell } from "@/components/ui/PageShell";
@@ -14,16 +15,47 @@ function databaseChapterFor(book: number, routeChapter: number) {
   return routeChapter;
 }
 
+function lessonTitleFor(
+  book: number,
+  routeChapter: number,
+  databaseChapter: number
+) {
+  if (databaseChapter === -1) return "Writing";
+
+  if (book === 3 || book === 4) {
+    const part = databaseChapter > 6 ? 2 : 1;
+
+    const lessonIndex =
+      databaseChapter > 6
+        ? databaseChapter - 6
+        : databaseChapter;
+
+    const lessonNumber =
+      lessonIndex + (book === 4 ? 6 : 0);
+
+    return `Lesson ${lessonNumber}.${part}`;
+  }
+
+  return `Lesson ${routeChapter}`;
+}
+
 export default async function ChapterPage({ params }: PageProps) {
   const { book, chapter } = await params;
 
   const bookNumber = Number(book);
   const routeChapter = Number(chapter);
-  const databaseChapter = databaseChapterFor(bookNumber, routeChapter);
+  const databaseChapter = databaseChapterFor(
+    bookNumber,
+    routeChapter
+  );
 
   const base = `/genki/${book}/chapter/${routeChapter}`;
 
-  const title = databaseChapter === -1 ? "Writing" : `Chapter ${routeChapter}`;
+  const title = lessonTitleFor(
+    bookNumber,
+    routeChapter,
+    databaseChapter
+  );
 
   const subtitle =
     databaseChapter === -1
@@ -36,7 +68,7 @@ export default async function ChapterPage({ params }: PageProps) {
         href={`/genki/${book}/chapters`}
         className="chapter-back-in text-base font-bold text-[#173763] hover:underline"
       >
-        ← Back to Chapters
+        ← Back to Lessons
       </Link>
 
       <section className="mt-5 text-center sm:mt-7 lg:mt-8">

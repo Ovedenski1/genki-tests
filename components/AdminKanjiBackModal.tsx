@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -74,12 +75,20 @@ function normalize(value: string | null | undefined) {
     .trim();
 }
 
-function displayChapter(bookNumber: number, chapterNumber: number) {
-  if (bookNumber === 2 && chapterNumber >= 1) {
-    return chapterNumber + 12;
+function locationLabel(bookNumber: number, chapterNumber: number) {
+  if (bookNumber === 3 || bookNumber === 4) {
+    const part = chapterNumber > 6 ? 2 : 1;
+    const lessonIndex = part === 2 ? chapterNumber - 6 : chapterNumber;
+    const displayLesson = lessonIndex + (bookNumber === 4 ? 6 : 0);
+
+    return `Quartet ${bookNumber - 2} · Lesson ${displayLesson}.${part}`;
   }
 
-  return chapterNumber;
+  const displayLesson = bookNumber === 2 && chapterNumber >= 1
+    ? chapterNumber + 12
+    : chapterNumber;
+
+  return `Genki ${bookNumber} · Lesson ${displayLesson}`;
 }
 
 function wordMainText(word: GenkiWord) {
@@ -211,10 +220,7 @@ function KanjiInfoBox({
 
           <p className="mt-1 break-words text-sm font-black text-[#173763]">
             {infoWord
-              ? `Genki ${infoWord.book_number} · Chapter ${displayChapter(
-                  infoWord.book_number,
-                  infoWord.chapter_number
-                )}`
+              ? locationLabel(infoWord.book_number, infoWord.chapter_number)
               : "—"}
           </p>
         </div>
@@ -459,11 +465,7 @@ export function AdminKanjiBackModal({
                         </p>
 
                         <p className="mt-3 break-words text-xs font-black uppercase tracking-[0.14em] text-[#6d94d2]">
-                          Genki {word.book_number} · Chapter{" "}
-                          {displayChapter(
-                            word.book_number,
-                            word.chapter_number
-                          )}
+                          {locationLabel(word.book_number, word.chapter_number)}
                         </p>
                       </div>
                     ))

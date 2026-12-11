@@ -58,19 +58,24 @@ export function ChapterPracticeMenu({
       ? "Numbers"
       : "Kanji";
 
-  const leftDescription = isWriting
-    ? "Practice hiragana writing."
-    : isChapterZero
-      ? "Practice useful phrases."
-      : "Study vocabulary from this chapter.";
+  
+const unitName =
+  book === 3 || book === 4 ? "lesson" : "chapter";
 
-  const rightDescription = isWriting
-    ? "Practice katakana writing."
-    : isChapterZero
-      ? "Practice numbers."
-      : kanjiDisabled
-        ? "No kanji for this chapter."
-        : "Study kanji from this chapter.";
+const leftDescription = isWriting
+  ? "Practice hiragana writing."
+  : isChapterZero
+    ? "Practice useful phrases."
+    : `Study vocabulary from this ${unitName}.`;
+
+const rightDescription = isWriting
+  ? "Practice katakana writing."
+  : isChapterZero
+    ? "Practice numbers."
+    : kanjiDisabled
+      ? `No kanji for this ${unitName}.`
+      : `Study kanji from this ${unitName}.`;
+
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {

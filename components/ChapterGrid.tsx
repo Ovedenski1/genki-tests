@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -8,7 +9,7 @@ type ChapterItem = {
   key: string;
   label: string;
   href: string;
-  color: "blue" | "green" | "purple";
+  color: "blue" | "green" | "purple" | "orange";
 };
 
 export function ChapterGrid({ book }: { book: number }) {
@@ -26,47 +27,71 @@ export function ChapterGrid({ book }: { book: number }) {
     ? "translate-y-0 scale-100 opacity-100"
     : "translate-y-8 scale-[0.96] opacity-0";
 
-  const chapterItems: ChapterItem[] =
-    book === 2
-      ? Array.from({ length: 11 }, (_, index) => {
-          const databaseChapter = index + 1;
-          const displayChapter = databaseChapter + 12;
+  let chapterItems: ChapterItem[];
 
-          return {
-            key: `chapter-${displayChapter}`,
-            label: `Chapter ${displayChapter}`,
-            href: `/genki/${book}/chapter/${displayChapter}`,
-            color: displayChapter % 2 === 1 ? "blue" : "green",
-          } satisfies ChapterItem;
-        })
-      : [
-          {
-            key: "writing",
-            label: "Writing",
-            href: `/genki/${book}/writing`,
-            color: "purple",
-          },
-          {
-            key: "chapter-0",
-            label: "Chapter 0",
-            href: `/genki/${book}/chapter/0`,
-            color: "green",
-          },
-          ...Array.from({ length: 12 }, (_, index) => {
-            const chapter = index + 1;
+  if (book === 2) {
+    chapterItems = Array.from({ length: 11 }, (_, index) => {
+      const displayChapter = index + 13;
 
-            return {
-              key: `chapter-${chapter}`,
-              label: `Chapter ${chapter}`,
-              href: `/genki/${book}/chapter/${chapter}`,
-              color: chapter % 2 === 1 ? "blue" : "green",
-            } satisfies ChapterItem;
-          }),
-        ];
+      return {
+        key: `chapter-${displayChapter}`,
+        label: `Lesson ${displayChapter}`,
+        href: `/genki/${book}/chapter/${displayChapter}`,
+        color: displayChapter % 2 === 1 ? "blue" : "green",
+      };
+    });
+  } else if (book === 3 || book === 4) {
+    chapterItems = Array.from({ length: 12 }, (_, index) => {
+      const lessonIndex = Math.floor(index / 2) + 1;
+      const part = (index % 2) + 1;
+
+      const displayLesson =
+        lessonIndex + (book === 4 ? 6 : 0);
+
+      const storedChapter =
+        lessonIndex + (part === 2 ? 6 : 0);
+
+      return {
+        key: `lesson-${displayLesson}-${part}`,
+        label: `Lesson ${displayLesson}.${part}`,
+        href: `/genki/${book}/chapter/${storedChapter}`,
+        color: part === 1 ? "orange" : "purple",
+      };
+    });
+  } else {
+    chapterItems = [
+      {
+        key: "writing",
+        label: "Writing",
+        href: `/genki/${book}/writing`,
+        color: "purple",
+      },
+      {
+        key: "chapter-0",
+        label: "Lesson 0",
+        href: `/genki/${book}/chapter/0`,
+        color: "green",
+      },
+      ...Array.from({ length: 12 }, (_, index) => {
+        const chapter = index + 1;
+
+        return {
+          key: `chapter-${chapter}`,
+          label: `Lesson ${chapter}`,
+          href: `/genki/${book}/chapter/${chapter}`,
+          color: chapter % 2 === 1 ? "blue" : "green",
+        } satisfies ChapterItem;
+      }),
+    ];
+  }
 
   function cardColors(color: ChapterItem["color"]) {
     if (color === "purple") {
-      return "bg-gradient-to-br from-[#c7a4ff] to-[#8b7cf6] shadow-violet-300/50";
+      return "bg-gradient-to-br from-[#c3b0ed] to-[#9680ce] shadow-violet-300/50";
+    }
+
+    if (color === "orange") {
+      return "bg-gradient-to-br from-[#e8b88c] to-[#cb9165] shadow-orange-200/60";
     }
 
     if (color === "green") {

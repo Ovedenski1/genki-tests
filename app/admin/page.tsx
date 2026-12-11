@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -37,16 +38,36 @@ export type AdminFilters = {
   studyListId: string | null;
 };
 
-function chapterLabelFor(bookNumber: number, chapterNumber: number) {
-  if (bookNumber === 2 && chapterNumber >= 1) {
-    return `Chapter ${chapterNumber + 12}`;
+function bookLabelFor(bookNumber: number) {
+  if (bookNumber === 3 || bookNumber === 4) {
+    return `Quartet ${bookNumber - 2}`;
   }
 
+  return `Genki ${bookNumber}`;
+}
+
+function chapterLabelFor(bookNumber: number, chapterNumber: number) {
   if (chapterNumber === -1) {
     return "Writing";
   }
 
-  return `Chapter ${chapterNumber}`;
+  if (bookNumber === 2 && chapterNumber >= 1) {
+    return `Lesson ${chapterNumber + 12}`;
+  }
+
+  if (bookNumber === 3 || bookNumber === 4) {
+    const part = chapterNumber > 6 ? 2 : 1;
+
+    const lessonIndex =
+      chapterNumber > 6 ? chapterNumber - 6 : chapterNumber;
+
+    const displayLesson =
+      lessonIndex + (bookNumber === 4 ? 6 : 0);
+
+    return `Lesson ${displayLesson}.${part}`;
+  }
+
+  return `Lesson ${chapterNumber}`;
 }
 
 function typeLabelFor(
@@ -96,7 +117,8 @@ function AdminDashboard() {
   const [error, setError] = useState("");
 
   const selectedStudyList = useMemo(
-    () => studyLists.find((list) => list.id === filters.studyListId) || null,
+    () =>
+      studyLists.find((list) => list.id === filters.studyListId) || null,
     [studyLists, filters.studyListId]
   );
 
@@ -122,15 +144,21 @@ function AdminDashboard() {
     setError("");
 
     try {
-      const wordType = nextFilters.entryType === "kanji" ? "kanji" : "vocab";
+      const wordType =
+        nextFilters.entryType === "kanji" ? "kanji" : "vocab";
+
       const studyListId =
-        nextFilters.entryType === "extra" ? nextFilters.studyListId : null;
+        nextFilters.entryType === "extra"
+          ? nextFilters.studyListId
+          : null;
 
       const data = await fetchAdminWords(
         nextFilters.bookNumber,
         nextFilters.chapterNumber,
         wordType,
-        nextFilters.entryType === "kanji" ? nextFilters.kanjiMode : "all",
+        nextFilters.entryType === "kanji"
+          ? nextFilters.kanjiMode
+          : "all",
         studyListId
       );
 
@@ -162,6 +190,7 @@ function AdminDashboard() {
     setStudyLists(lists);
 
     setEditing(null);
+
     setFilters((old) => ({
       ...old,
       entryType: "extra",
@@ -192,7 +221,10 @@ function AdminDashboard() {
       chapterNumber: word.chapter_number,
       entryType: nextEntryType,
       kanjiMode: word.kanji_mode === "back" ? "back" : "vocab",
-      studyListId: nextEntryType === "extra" ? word.study_list_id || null : null,
+      studyListId:
+        nextEntryType === "extra"
+          ? word.study_list_id || null
+          : null,
     };
 
     setSearchOpen(false);
@@ -232,7 +264,9 @@ function AdminDashboard() {
 
   const typeLabel = typeLabelFor(filters, selectedStudyList);
 
-  const title = `Genki ${filters.bookNumber} · ${chapterLabel} · ${typeLabel}`;
+  const title = `${bookLabelFor(
+    filters.bookNumber
+  )} · ${chapterLabel} · ${typeLabel}`;
 
   return (
     <PageShell className="overflow-hidden py-3 sm:py-4 lg:py-5">
@@ -307,7 +341,9 @@ function AdminDashboard() {
           ) : (
             <AdminWordsTable
               words={words}
-              wordType={filters.entryType === "kanji" ? "kanji" : "vocab"}
+              wordType={
+                filters.entryType === "kanji" ? "kanji" : "vocab"
+              }
               onEdit={(word) => {
                 setEditing(word);
               }}

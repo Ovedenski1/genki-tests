@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -61,45 +62,44 @@ function CloseIcon({
   );
 }
 
-function displayChapter(
-  bookNumber: number,
-  chapterNumber: number
-) {
-  if (
-    bookNumber === 2 &&
-    chapterNumber >= 1
-  ) {
-    return chapterNumber + 12;
-  }
-
-  return chapterNumber;
-}
-
 function locationText(result: AdminWordSearchResult) {
   const word = result.word;
+  const bookNumber = word.book_number;
+  const chapterNumber = word.chapter_number;
+  const isQuartet = bookNumber === 3 || bookNumber === 4;
 
-  const shownChapter = displayChapter(
-    word.book_number,
-    word.chapter_number
-  );
+  const bookLabel = isQuartet
+    ? `Quartet ${bookNumber - 2}`
+    : `Genki ${bookNumber}`;
+
+  let lessonLabel: string;
+
+  if (isQuartet) {
+    const part = chapterNumber > 6 ? 2 : 1;
+    const lessonIndex = part === 2 ? chapterNumber - 6 : chapterNumber;
+    const displayLesson = lessonIndex + (bookNumber === 4 ? 6 : 0);
+
+    lessonLabel = `Lesson ${displayLesson}.${part}`;
+  } else {
+    const displayLesson = bookNumber === 2 && chapterNumber >= 1
+      ? chapterNumber + 12
+      : chapterNumber;
+
+    lessonLabel = `Lesson ${displayLesson}`;
+  }
+
+  const location = `${bookLabel} · ${lessonLabel}`;
 
   if (word.word_type === "kanji") {
-    const mode =
-      word.kanji_mode === "back"
-        ? "Kanji Back"
-        : "Kanji Vocab";
-
-    return `Genki ${word.book_number} · Chapter ${shownChapter} · ${mode}`;
+    const mode = word.kanji_mode === "back" ? "Kanji Back" : "Kanji Vocab";
+    return `${location} · ${mode}`;
   }
 
   if (word.study_list_id) {
-    return `Genki ${word.book_number} · Chapter ${shownChapter} · Extra · ${
-      result.studyList?.name ||
-      "Unknown list"
-    }`;
+    return `${location} · Extra · ${result.studyList?.name || "Unknown list"}`;
   }
 
-  return `Genki ${word.book_number} · Chapter ${shownChapter} · Main Vocab`;
+  return `${location} · Main Vocab`;
 }
 
 function mainLabel(word: GenkiWord) {
@@ -125,7 +125,6 @@ function secondLabel(word: GenkiWord) {
     : "—";
 }
 
-
 function GrammarTypeTag({ type }: { type: GrammarType }) {
   const labels: Record<GrammarType, string> = {
     ru: "Ru verb",
@@ -141,7 +140,6 @@ function GrammarTypeTag({ type }: { type: GrammarType }) {
     </span>
   );
 }
-
 
 export function AdminGlobalSearchModal({
   open,
