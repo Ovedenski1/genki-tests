@@ -129,13 +129,7 @@ export function ChapterPracticeMenu({
       return;
     }
 
-    const isMobile = window
-      .matchMedia("(max-width: 767px)")
-      .matches;
-
-    if (isMobile) {
-      setModalMode(mode);
-    }
+    setModalMode(mode);
   }
 
   function renderLeftIcon() {
@@ -675,7 +669,7 @@ function MobileModalShell({
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#173763]/35 px-4 backdrop-blur-sm md:hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#173763]/35 px-4 backdrop-blur-sm">
       <div className="soft-pop w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-2xl">
         <h2 className="text-3xl font-black text-[#173763]">
           {title}
